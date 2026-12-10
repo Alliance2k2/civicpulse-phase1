@@ -1,0 +1,2 @@
+# The pipeline stub uses only the Python standard library.
+# Add runtime dependencies here as implementation grows.
