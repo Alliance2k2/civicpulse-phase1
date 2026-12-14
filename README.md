@@ -28,15 +28,43 @@ One command from the project folder:
 .\.venv\Scripts\python.exe -m civicpulse
 ```
 
-Expected output: `CivicPulse pipeline stub completed successfully. No data processed.`
+Loads the twelve monthly CSV files from November 2025 through October 2026.
+Generated tables, Parquet snapshots and the monthly run log are under `data/`.
 
-The stub checks the Python version, prints this message, and exits successfully. Data ingestion and analytics will be added in later tasks.
+Load or replace one month (identical reloads change nothing):
+
+```powershell
+.\.venv\Scripts\python.exe -m civicpulse --month 2025-11
+```
+
+Verify the first two months, all twelve in forward/reverse order, identical reloads,
+row accounting and zero duplicate keys:
+
+```powershell
+.\.venv\Scripts\python.exe -m civicpulse --verify
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+```
+
+Evidence: `data/run_log.csv` and `data/verification.json`. Verification compares the
+complete docket content hash as well as counts. Isolated check databases are kept
+under `data/checks/`. Each monthly log entry describes the current reconciled
+source partition; conflicting duplicate keys are set aside rather than guessed.
+See [ingestion decisions](docs/ingestion-decisions.md) for pending business rules.
+
+Duplicate check (returns zero rows):
+
+```sql
+SELECT DOCKET_NO, COUNT(*) AS copies
+FROM complaints
+GROUP BY DOCKET_NO
+HAVING COUNT(*) > 1;
+```
 
 ## Run with Docker
 
 ```sh
 docker build -t civicpulse .
-docker run --rm civicpulse
+docker run --rm -v "${PWD}:/input:ro" -v civicpulse-data:/app/data civicpulse
 ```
 
 ## Client rules for future analytics
@@ -45,7 +73,7 @@ docker run --rm civicpulse
 - Restoration standards differ for urban and rural consumers.
 - Dockets raised during a planned shutdown do not count against the restoration standard.
 
-No restoration thresholds or input data have been supplied yet.
+The ingestion layer does not yet calculate restoration or compliance measures.
 
 ## Publish to GitHub
 

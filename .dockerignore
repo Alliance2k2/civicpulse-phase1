@@ -6,3 +6,5 @@ venv
 .env
 .env.*
 data
+VUVL_dockets_*.csv
+VUVL_dockets_*.zip
