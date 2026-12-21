@@ -9,5 +9,20 @@ __pycache__/
 .idea/
 .DS_Store
 data/
+private_docs/
+.pytest_cache/
+pytest-cache-files-*/
+*.duckdb
+*.duckdb.wal
+*.parquet
+*.pdf
+VidarbhaUrja-BRD-*.pdf
+VUVL_report_formats.pdf
+# Generated client delivery/quality outputs stay local even when placed in docs.
+docs/delivery_report.md
+docs/data_quality_report.md
+docs/load-run-log.csv
+docs/load-verification.json
+docs/load-verification.md
 VUVL_dockets_*.csv
 VUVL_dockets_*.zip
