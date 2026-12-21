@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import unittest
 from pathlib import Path
 from uuid import uuid4
@@ -29,7 +30,10 @@ class LoaderTests(unittest.TestCase):
         self.assertEqual(before, snapshot(self.output))
         self.assertEqual(before['dockets'], 1)
         self.write([self.row('B', 'VOLTAGE')])
-        load(self.path, self.output)
+        con = connect(self.output)
+        previous = con.execute('SELECT sha256 FROM run_log').fetchone()[0]
+        con.close()
+        load(self.path, self.output, expected_sha256=previous, approval_reference='SYNTHETIC-APPROVAL')
         con = connect(self.output)
         self.assertEqual(con.execute('SELECT DOCKET_NO FROM complaints').fetchall(), [('B',)])
         con.close()
@@ -47,9 +51,10 @@ class LoaderTests(unittest.TestCase):
         self.write([self.row()])
         load(self.path, self.output)
         before = snapshot(self.output)
+        previous = hashlib.sha256(self.path.read_bytes()).hexdigest()
         self.path.write_text('DOCKET_NO\nB\n')
         with self.assertRaises(ValueError):
-            load(self.path, self.output)
+            load(self.path, self.output, expected_sha256=previous, approval_reference='SYNTHETIC-APPROVAL')
         self.assertEqual(before, snapshot(self.output))
 
 
