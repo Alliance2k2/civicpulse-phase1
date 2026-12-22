@@ -1,2 +1,9 @@
-# The pipeline stub uses only the Python standard library.
-# Add runtime dependencies here as implementation grows.
+duckdb==2.0.1
+pandas==3.1.2
+pandera==0.36.0
+pytest==9.2.0
+streamlit==1.68.0
+plotly==7.2.0
+matplotlib==3.11.2
+reportlab==5.1.3
+pypdf==7.4.2

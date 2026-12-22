@@ -1,0 +1,14 @@
+[server]
+address = "127.0.0.1"
+headless = true
+folderWatchBlacklist = ["data", "private_docs", ".venv", ".git"]
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#1857a4"
+backgroundColor = "#f6f8fc"
+secondaryBackgroundColor = "#eaf0f8"
+textColor = "#132d50"
+font = "sans serif"

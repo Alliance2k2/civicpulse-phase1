@@ -1,0 +1,9 @@
+{
+  "validation_mappings": {
+    "version": "proposal-v1",
+    "status": "proposed",
+    "approval_reference": null,
+    "category": {"No Supply": "NO SUPPLY"},
+    "subdivision": {"Hingna": "HINGNA"}
+  }
+}
