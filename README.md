@@ -70,7 +70,7 @@ The project responsibilities have been divided among four team members across si
 | S.No. | Role | Responsibility | Assigned Member | Confirmation |
 |---|---|---|---|---|
 | 1 | Loader | Source data ingestion and loading | Jean Habineza| Pending |
-| 2 | Checks | Data validation and quality checks | Alliance | Pending |
+| 2 | Checks | Data validation and quality checks | Alliance | Confirmed |
 | 3 | Warehouse | DuckDB schema and data storage | Anjali | Confirmed |
 | 4 | Measures | KPI calculations and business metrics | Anjali | Confirmed |
 | 5 | Dashboard | Data visualisation and dashboard development | Brajesh | Pending |
