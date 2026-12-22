@@ -193,3 +193,19 @@ cohorts and correction authority still need agreement. Final rural/urban finding
 real storm-day/month hand checks, authenticated deployment, Docker execution and
 the client walkthrough are not claimed complete. No client materials have been
 published and repository visibility has not been changed.
+## Validation and data quality contribution
+
+The focused R4–R7 audit, compatibility contract and mapping approval process are
+documented in [validation_quality_audit.md](docs/validation_quality_audit.md).
+The [learning guide](docs/validation_learning_guide.md) explains the functions,
+tests, 15 technical questions and five coding exercises.
+
+Generate private evidence without replacing the shared warehouse:
+
+```powershell
+python -m civicpulse.quality_report --input-dir data/raw --output-dir data/validation_quality
+```
+
+All client results remain under ignored `data/`. The existing loader is strict
+by default; `--quarantine-malformed` opts into safe field-count quarantine.
+Proposed mappings are never treated as approved client decisions.

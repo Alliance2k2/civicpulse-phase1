@@ -17,8 +17,13 @@ class Policy:
     approval_reference: str | None = None
     percentage_denominator: str | None = None
     demonstration: bool = False
+    validation_mappings: dict = field(default_factory=dict)
 
     def __post_init__(self):
+        from civicpulse.mappings import check_registry
+        if not isinstance(self.validation_mappings, dict):
+            raise ValueError('Validation mappings must be an object')
+        check_registry(self.validation_mappings)
         if not isinstance(self.area_mapping, dict):
             raise ValueError('Area mapping must be an object')
         if any(v not in ('URBAN', 'RURAL') for v in self.area_mapping.values()):

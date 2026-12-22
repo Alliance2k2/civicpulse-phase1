@@ -17,6 +17,8 @@ def main(argv=None):
     parser.add_argument('--approval-reference', help='Opaque approval ID required for replacement')
     parser.add_argument('--policy', type=Path, help='Explicit JSON policy; absent decisions stay unresolved')
     parser.add_argument('--provisional-aliases', action='store_true', help='Opt in to proposed spelling mappings')
+    parser.add_argument('--quarantine-malformed', action='store_true',
+                        help='Set aside width-mismatched CSV records; ambiguous quoting still fails the file')
     parser.add_argument('--event-window', choices=['anchored', 'successive'], help='Explicit exploratory event grouping')
     parser.add_argument('--shutdowns', type=Path, help='Client shutdown CSV, if supplied')
     parser.add_argument('--statement-month', help='Month to snapshot, YYYY-MM')
@@ -90,7 +92,8 @@ def main(argv=None):
             if args.command != 'build':
                 for path in files:
                     load(path, args.output_dir, expected_sha256=args.expected_sha256,
-                         approval_reference=args.approval_reference)
+                         approval_reference=args.approval_reference,
+                         quarantine_malformed=args.quarantine_malformed)
                 print(f'Processed {len(files)} file(s). See the output run_log.csv and load_attempts.csv')
             if args.command in ('build', 'rebuild'):
                 from civicpulse.warehouse import build

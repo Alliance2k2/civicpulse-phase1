@@ -55,6 +55,9 @@ def connect(output):
     con.execute('CREATE TABLE IF NOT EXISTS run_log (month VARCHAR PRIMARY KEY, file VARCHAR, '
                 'sha256 VARCHAR, rows_read BIGINT, rows_loaded BIGINT, rows_set_aside BIGINT, '
                 'seconds DOUBLE)')
+    con.execute('''CREATE TABLE IF NOT EXISTS structural_rejects (
+        month VARCHAR, row_no BIGINT, start_line BIGINT, end_line BIGINT,
+        reason VARCHAR, PRIMARY KEY(month, row_no))''')
     con.execute('''CREATE TABLE IF NOT EXISTS load_attempts (
         run_id VARCHAR PRIMARY KEY, started_at TIMESTAMPTZ, finished_at TIMESTAMPTZ,
         month VARCHAR, file VARCHAR, sha256 VARCHAR, status VARCHAR,
@@ -76,7 +79,8 @@ def rebuild(con):
     # Conflicting analytical fields quarantine the whole key; no guessed winner.
     cols = ', '.join(FIELDS)
     con.execute(f'CREATE OR REPLACE TEMP TABLE variants AS SELECT DISTINCT {cols} '
-                "FROM source_rows WHERE trim(DOCKET_NO) <> ''")
+                "FROM source_rows WHERE trim(DOCKET_NO) <> '' AND (month,row_no) NOT IN "
+                "(SELECT month,row_no FROM structural_rejects)")
     con.execute('CREATE OR REPLACE TABLE conflicts AS SELECT DOCKET_NO FROM variants '
                 'GROUP BY DOCKET_NO HAVING count(*) > 1')
     con.execute('CREATE TABLE IF NOT EXISTS complaints ('
@@ -86,7 +90,9 @@ def rebuild(con):
                 'WHERE DOCKET_NO NOT IN (SELECT DOCKET_NO FROM conflicts)')
     con.execute('''CREATE OR REPLACE TABLE row_audit AS
         SELECT month, row_no, DOCKET_NO,
-          CASE WHEN trim(DOCKET_NO) = '' THEN 'MISSING_KEY'
+          CASE WHEN (month,row_no) IN (SELECT month,row_no FROM structural_rejects)
+                    THEN 'MALFORMED_CSV_ROW'
+               WHEN trim(DOCKET_NO) = '' THEN 'MISSING_KEY'
                WHEN DOCKET_NO IN (SELECT DOCKET_NO FROM conflicts) THEN 'CONFLICTING_DUPLICATE'
                WHEN row_number() OVER (PARTITION BY DOCKET_NO ORDER BY month, row_no) > 1
                     THEN 'DUPLICATE_DOCKET'
@@ -109,7 +115,7 @@ def export(con, output):
 
 
 def load(path: Path, output: Path, *, expected_sha256: str | None = None,
-         approval_reference: str | None = None) -> str:
+         approval_reference: str | None = None, quarantine_malformed: bool = False) -> str:
     """Load one source version; return its attempt ID.
 
     Changed files require the current checksum and an approval reference. This
@@ -160,19 +166,10 @@ def load(path: Path, output: Path, *, expected_sha256: str | None = None,
                 raise SourceVersionError('Superseded source version cannot replace current data')
             if expected_sha256 != prior[0][0] or not approval_reference:
                 raise SourceVersionError('Changed month requires its current SHA-256 and approval reference')
-        import io
-        with io.StringIO(payload.decode('utf-8-sig'), newline='') as source:
-            reader = csv.DictReader(source, strict=True)
-            if not set(FIELDS).issubset(reader.fieldnames or []):
-                raise ValueError('Missing required columns')
-            if len(reader.fieldnames) != len(set(reader.fieldnames)):
-                raise ValueError('Duplicate CSV column names')
-            rows = []
-            for row in reader:
-                rows_seen += 1
-                if None in row or any(row.get(c) is None for c in FIELDS):
-                    raise ValueError('Malformed CSV row; month not replaced')
-                rows.append({c: row[c] for c in FIELDS})
+        from civicpulse.csv_records import read_records
+        _, parsed = read_records(payload, quarantine_malformed)
+        rows_seen = len(parsed)
+        rows = [{c: row[c] for c in FIELDS} for _, _, _, row, _ in parsed]
         frame = SCHEMA.validate(pd.DataFrame(rows, columns=FIELDS))
         frame.insert(0, 'row_no', range(1, len(frame) + 1))
         frame.insert(0, 'month', month)
@@ -183,6 +180,11 @@ def load(path: Path, output: Path, *, expected_sha256: str | None = None,
             if current != prior:
                 raise SourceVersionError('Current source changed during loading; review and retry')
             con.execute('DELETE FROM source_rows WHERE month=?', [month])
+            con.execute('DELETE FROM structural_rejects WHERE month=?', [month])
+            structural = [(month, n, start_line, end_line, 'MALFORMED_CSV_ROW')
+                          for n, start_line, end_line, _, bad in parsed if bad]
+            if structural:
+                con.executemany('INSERT INTO structural_rejects VALUES (?, ?, ?, ?, ?)', structural)
             con.execute('INSERT INTO source_rows SELECT * FROM incoming')
             con.execute('DELETE FROM run_log WHERE month=?', [month])
             con.execute('INSERT INTO run_log VALUES (?, ?, ?, ?, 0, 0, ?)',
@@ -207,7 +209,11 @@ def load(path: Path, output: Path, *, expected_sha256: str | None = None,
         return run_id
     except BaseException as error:
         # Exception text can contain source values; only fixed codes reach the audit.
+        from civicpulse.csv_records import CSVStructureError
+        rows_seen = getattr(error, 'records_seen', rows_seen)
         code = ('SOURCE_VERSION_REJECTED' if isinstance(error, SourceVersionError)
+                else 'CSV_STRUCTURE_FAILED' if isinstance(error, (CSVStructureError, csv.Error))
+                else 'CSV_ENCODING_FAILED' if isinstance(error, UnicodeError)
                 else 'INTERRUPTED' if isinstance(error, KeyboardInterrupt)
                 else 'INPUT_NOT_FOUND' if isinstance(error, FileNotFoundError)
                 else 'LOAD_FAILED')

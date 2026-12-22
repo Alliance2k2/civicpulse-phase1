@@ -26,6 +26,10 @@ choices below do not imply external approval. Date: 20 December 2026.
 | D18 | Received-month reporting cohort; [start,end) cutoffs | None | Proposed; synthetic-tested | reports.py |
 | D19 | Immutable statement revision files | None | Engineering implementation; not client approval | publish_statement() |
 | D20 | Implement all team modules | User authorized in this session | Authorized scope; no teammate impersonation | Local feature/release-1-platform branch |
+| D21 | Versioned category/subdivision mappings | No client approval supplied | Implemented declaration schema; proposals remain opt-in | validation_mappings.proposed.example.json; mappings.py |
+| D22 | Quarantine CSV width failures individually | No client/team operational approval supplied | Opt-in implementation; default file failure unchanged; broken quoting always fails file | csv_records.py; structural_rejects |
+| D23 | Separate coverage warnings and clarification flags | Engineering implementation | Additive quality_flags; missing subdivision still Unallocated | validation_quality_audit.md |
+| D24 | Irigenera Alliance owns validation/quality checks | Proposed by Irigenera Alliance | Pending team confirmation | Validation feature PR; no teammate approval claimed |
 
 Follow-up: obtain D01-D14 and reporting approval before final compliance claims.
 No messages have been sent to the client or teammates on the user's behalf.

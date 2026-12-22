@@ -22,6 +22,7 @@ AREA_ALIASES = {'KAMPTI': 'KAMPTEE', 'Kamptee': 'KAMPTEE', 'Hingna (R)': 'HINGNA
 DATE_FORMATS = ('%d-%m-%Y %H:%M', '%d/%m/%y %I:%M %p', '%Y-%m-%dT%H:%M:%S')
 
 REASONS = {
+    'MALFORMED_CSV_ROW': 'CSV field count differs from the header; payload not copied.',
     'MISSING_KEY': 'Docket identifier is missing.',
     'INVALID_KEY': 'Docket identifier does not match the supplied VU identifier format.',
     'CONFLICTING_DUPLICATE': 'Analytical fields disagree for the same docket.',
@@ -43,7 +44,7 @@ REASONS = {
 
 
 def parse_timestamp(value: str) -> datetime | None:
-    if not value:
+    if not value or not value.strip():
         return None
     for fmt in DATE_FORMATS:
         try:
@@ -58,7 +59,10 @@ def validate(con, policy: Policy) -> dict:
     rows = con.execute('''SELECT s.*, a.reason AS ingestion_reason, l.file,
         l.sha256 FROM source_rows s JOIN row_audit a USING(month, row_no)
         JOIN run_log l USING(month) ORDER BY month, row_no''').df()
-    records, audits, rejects, transformations = [], [], [], []
+    from civicpulse.mappings import check_registry
+    check_registry(policy.validation_mappings)
+    registry = policy.validation_mappings
+    records, audits, rejects, transformations, flags = [], [], [], [], []
     for row in rows.to_dict('records'):
         reasons = []
         if row['ingestion_reason'] != 'LOADED':
@@ -67,6 +71,22 @@ def validate(con, policy: Policy) -> dict:
             reasons.append('INVALID_KEY')
         nature, subdivision, status = row['NATURE'], row['SUBDIVISION'], row['STATUS']
         mapped = []
+        for field, original, aliases in (
+            ('NATURE', nature, registry.get('category', {})),
+            ('SUBDIVISION', subdivision, registry.get('subdivision', {})),
+        ):
+            if original in aliases and (registry['status'] == 'approved' or policy.provisional_aliases):
+                canonical = aliases[original]
+                if canonical != original:
+                    proposed = registry['status'] != 'approved'
+                    if proposed:
+                        mapped.append(field)
+                    transformations.append((row['month'], row['row_no'], field,
+                        ('PROPOSED_ALIAS:' if proposed else 'APPROVED_ALIAS:') + registry['version'], proposed))
+                    if field == 'NATURE':
+                        nature = canonical
+                    else:
+                        subdivision = canonical
         if policy.provisional_aliases:
             for field, original, canonical in (
                 ('NATURE', nature, CATEGORY_ALIASES.get(nature, nature)),
@@ -84,14 +104,14 @@ def validate(con, policy: Policy) -> dict:
                     status = canonical
         if nature not in CATEGORIES + OUT_OF_SCOPE + ('TEST',):
             reasons.append('UNKNOWN_CATEGORY')
-        if subdivision and subdivision not in SUBDIVISIONS:
+        if subdivision.strip() and subdivision not in SUBDIVISIONS:
             reasons.append('UNKNOWN_SUBDIVISION')
-        subdivision = subdivision or 'Unallocated'
+        subdivision = subdivision if subdivision.strip() else 'Unallocated'
         if status not in ('OPEN', 'CLOSED', 'IN PROGRESS'):
             reasons.append('UNKNOWN_STATUS')
-        if row['CONS_CAT'] not in ('', 'RES', 'COM', 'IND', 'AG'):
+        if row['CONS_CAT'].strip() and row['CONS_CAT'] not in ('RES', 'COM', 'IND', 'AG'):
             reasons.append('UNKNOWN_CONSUMER_CATEGORY')
-        if row['FEEDER'] and not re.fullmatch(r'F-[A-Z]{3}-\d{2}', row['FEEDER']):
+        if row['FEEDER'].strip() and not re.fullmatch(r'F-[A-Z]{3}-\d{2}', row['FEEDER']):
             reasons.append('INVALID_FEEDER')
         opened = closed = None
         try:
@@ -120,6 +140,38 @@ def validate(con, policy: Policy) -> dict:
                  else 'IN_SCOPE' if nature in CATEGORIES else 'UNKNOWN')
         if scope in ('TEST', 'OUT_OF_SCOPE'):
             reasons.append('TEST_RECORD' if scope == 'TEST' else 'OUT_OF_SCOPE')
+        # Preserve existing dispositions; provide detailed additive classifications.
+        reason_set = set(reasons)
+        clarification = sorted(reason_set & {'SOURCE_MONTH_MISMATCH', 'OPEN_WITH_CLOSURE'})
+        for field, original, proposed in [
+            ('NATURE', row['NATURE'], set(CATEGORY_ALIASES) | set(registry.get('category', {}))),
+            ('SUBDIVISION', row['SUBDIVISION'], set(AREA_ALIASES) | set(registry.get('subdivision', {})))]:
+            if ((field == 'NATURE' and 'UNKNOWN_CATEGORY' in reason_set) or
+                    (field == 'SUBDIVISION' and 'UNKNOWN_SUBDIVISION' in reason_set)) and original in proposed:
+                clarification.append('UNAPPROVED_' + field + '_ALIAS')
+        if 'UNKNOWN_STATUS' in reason_set and status.upper() in ('OPEN', 'CLOSED', 'IN PROGRESS'):
+            clarification.append('UNAPPROVED_STATUS_CASE')
+        warnings = []
+        if row['ingestion_reason'] != 'MALFORMED_CSV_ROW':
+            for field in ('SUBDIVISION', 'FEEDER', 'CONS_CAT'):
+                if not row[field].strip():
+                    warnings.append('MISSING_' + field)
+        if row['ingestion_reason'] == 'MALFORMED_CSV_ROW':
+            reasons = ['MALFORMED_CSV_ROW']
+            clarification = []
+            classification = 'INVALID'
+        elif row['ingestion_reason'] == 'CONFLICTING_DUPLICATE':
+            classification = 'CONFLICTING'
+        elif row['ingestion_reason'] == 'DUPLICATE_DOCKET':
+            classification = 'DUPLICATE'
+        elif row['ingestion_reason'] != 'LOADED':
+            classification = 'INVALID'
+        elif clarification:
+            classification = 'CLIENT_CLARIFICATION'
+        else:
+            classification = disposition
+        flags.append((row['month'], row['row_no'], classification, '|'.join(warnings),
+                      '|'.join(sorted(set(clarification))), disposition == 'ELIGIBLE'))
         audits.append((row['month'], row['row_no'], disposition, '|'.join(reasons), bool(mapped), scope))
         for reason in dict.fromkeys(reasons):
             reference = row['DOCKET_NO'] if re.fullmatch(r'VU\d{1,30}', row['DOCKET_NO']) else None
@@ -128,8 +180,8 @@ def validate(con, policy: Policy) -> dict:
                             reason, REASONS[reason], disposition))
         if disposition == 'ELIGIBLE':
             records.append((row['DOCKET_NO'], row['month'], row['row_no'], opened, closed,
-                            nature, subdivision, status, row['FEEDER'] or None,
-                            row['CONS_CAT'] or None, bool(mapped)))
+                            nature, subdivision, status, row['FEEDER'] if row['FEEDER'].strip() else None,
+                            row['CONS_CAT'] if row['CONS_CAT'].strip() else None, bool(mapped)))
 
     def install(name, values, columns, types):
         frame = pd.DataFrame(values, columns=columns.split())
@@ -147,6 +199,12 @@ def validate(con, policy: Policy) -> dict:
             'VARCHAR,VARCHAR,VARCHAR,BIGINT,VARCHAR,VARCHAR,VARCHAR,VARCHAR')
     install('transformations', transformations, 'month row_no field rule provisional',
             'VARCHAR,BIGINT,VARCHAR,VARCHAR,BOOLEAN')
+    install('quality_flags', flags,
+            'month row_no classification warnings clarification analytical_eligible',
+            'VARCHAR,BIGINT,VARCHAR,VARCHAR,VARCHAR,BOOLEAN')
+    # Only metadata is exported; mapping source spellings can contain arbitrary input.
+    metadata = [(registry['version'], registry['status'], registry['approval_reference'])] if registry else []
+    install('validation_mapping_audit', metadata, 'version status approval_reference', 'VARCHAR,VARCHAR,VARCHAR')
     con.execute('''CREATE OR REPLACE TABLE data_quality_summary AS
         SELECT month, disposition, count(*) AS rows FROM quality_audit GROUP BY ALL''')
     return {'source_rows': len(rows), 'eligible': len(records),
