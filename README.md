@@ -58,3 +58,58 @@ gh repo view --web
 ```
 
 Share the repository with your teammates through GitHub repository settings.
+
+# Team Responsibilities
+
+## Project: CivicPulse
+
+The project responsibilities have been divided among four team members across six functional roles.
+
+### Team Allocation
+
+| S.No. | Role | Responsibility | Assigned Member | Confirmation |
+|---|---|---|---|---|
+| 1 | Loader | Source data ingestion and loading | Jean Habineza| Pending |
+| 2 | Checks | Data validation and quality checks | Alliance | Pending |
+| 3 | Warehouse | DuckDB schema and data storage | Anjali | Confirmed |
+| 4 | Measures | KPI calculations and business metrics | Anjali | Confirmed |
+| 5 | Dashboard | Data visualisation and dashboard development | Brajesh | Pending |
+| 6 | Report | Analytical reporting and documentation | Anjali | Confirmed |
+
+### Role Descriptions
+
+**1. Loader**
+- Handle source data ingestion.
+- Load incoming datasets into the pipeline.
+- Ensure data is available for subsequent processing.
+
+**2. Checks**
+- Perform data quality checks.
+- Identify invalid and incomplete records.
+- Define validation rules and reason codes.
+
+**3. Warehouse**
+- Design DuckDB database tables.
+- Manage structured data storage.
+- Define table relationships and schemas.
+
+**4. Measures**
+- Define business KPIs.
+- Develop SQL-based calculations.
+- Ensure metrics follow the agreed business requirements.
+
+**5. Dashboard**
+- Develop data visualisations.
+- Present important business metrics.
+- Make analytical results easy to understand.
+
+**6. Report**
+- Prepare analytical reports.
+- Document findings and observations.
+- Communicate project outcomes.
+
+### Team Agreement
+
+Each team member is expected to confirm their assigned responsibility in the team communication channel.
+
+The responsibility allocation will be reviewed and updated if the team agrees to any changes.
