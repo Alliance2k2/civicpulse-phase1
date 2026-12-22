@@ -13,6 +13,9 @@ explicitly noted. No consumer name/contact column is allowed downstream.
 | conflicts | One conflicting key | DOCKET_NO | Whole key quarantined pending authority rule |
 | row_audit | One source row (month,row_no) | DOCKET_NO, ingestion reason | LOADED or duplicate/conflict/missing key; retains every source row |
 | quality_audit | One source row (month,row_no) | analytical disposition, scope classification, reasons, provisional BOOLEAN | One row even if multiple failures; empty reason string for eligible rows |
+| quality_flags | One source row (month,row_no) | classification, warnings, clarification, analytical_eligible | Additive detail; existing quality_audit schema unchanged; flags can overlap |
+| validation_mapping_audit | Zero or one registry declaration | version, status, approval_reference | Approved means externally referenced declaration, not software-authenticated client approval |
+| structural_rejects | One recoverable malformed CSV record; PRIMARY KEY(month,row_no) | start_line, end_line, fixed reason | Opt-in only; original payload stays in raw; blank source_rows placeholder retains identity |
 | source_record_audit | One source row | Source filename/checksum, ingestion and analytical dispositions, scope and provisional flags | Joins row_audit/quality_audit/run_log |
 | rejects | One source-row/reason combination; deterministic reject_id | source_file/row, month, safe docket_reference, reason code/description, disposition, build_id/rejected_at | Missing/invalid identifiers have NULL references; no raw row payload |
 | transformations | One applied field rule per source row | month,row_no,field,rule,provisional | Proposed aliases only; original remains in source_rows |
@@ -37,7 +40,7 @@ Exports have the same schema in `data/processed/*.parquet`.
 ## Reason catalogue
 
 Definitions live in `validation.REASONS` so exported descriptions correspond to
-code. The complete set is MISSING_KEY, INVALID_KEY, CONFLICTING_DUPLICATE,
+code. The complete set is MALFORMED_CSV_ROW, MISSING_KEY, INVALID_KEY, CONFLICTING_DUPLICATE,
 DUPLICATE_DOCKET, INVALID_LOGGED_AT, INVALID_CLOSED_AT, CLOSED_WITHOUT_TIME,
 CLOSURE_BEFORE_LOGGING, OPEN_WITH_CLOSURE, UNKNOWN_CATEGORY,
 UNKNOWN_SUBDIVISION, UNKNOWN_STATUS, UNKNOWN_CONSUMER_CATEGORY, INVALID_FEEDER,
@@ -51,3 +54,7 @@ and an invented VU1 docket closing before it opens fails the ordering rule.
 
 The source month is filename lineage. Analytical cohort is the parsed logging
 month; mismatches are excluded pending the client's August clarification.
+
+See validation_quality_audit.md for detailed classification precedence, mapping
+versions, warnings and file failures. New detailed tables are currently DuckDB
+outputs; the warehouse's existing Parquet export contract is unchanged.
