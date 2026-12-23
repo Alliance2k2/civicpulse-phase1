@@ -5,6 +5,7 @@ venv
 **/*.py[cod]
 .env
 .env.*
+.streamlit/secrets.toml
 data
 private_docs
 .pytest_cache
