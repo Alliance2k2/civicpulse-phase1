@@ -9,6 +9,8 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import streamlit as st
 
 from civicpulse.measures import (Filters, summary, trend, rankings, metadata, coverage,
@@ -95,8 +97,8 @@ def number(value,decimals=0):
     return '—' if value is None or pd.isna(value) else f'{value:,.{decimals}f}'
 
 
-def chart(figure):
-    figure.update_layout(template='plotly_dark',height=330,
+def chart(figure,height=330):
+    figure.update_layout(template='plotly_dark',height=height,
         font=dict(family='Arial, sans-serif',size=14,color='#F1F5F9'),
         margin=dict(l=12,r=18,t=24,b=24),paper_bgcolor='#172338',plot_bgcolor='#172338',
         legend_title_text='',legend=dict(orientation='h',yanchor='bottom',y=1.01,x=0),colorway=COLORS)
@@ -210,17 +212,25 @@ if page=='Executive overview':
     if change.get('available'):
         st.caption(f"Volume comparison: {change['start']} to {change['end']}. {change.get('reason') or 'Counts use equivalent date intervals; no causal interpretation is implied.'}")
     if panel=='Activity':
-        st.subheader('Daily service activity')
-        chart(px.line(view['trend'],x='date',y=['opened','closed'],color_discrete_sequence=COLORS[:2],
-                      labels={'date':'Date','value':'Analysis units','variable':'Activity'}))
-        left,right=st.columns(2)
+        left,right=st.columns([2,1])
         with left:
-            st.subheader('Historical open backlog')
-            chart(px.area(view['trend'],x='date',y='backlog',labels={'date':'Date','backlog':'Open at day end'}))
+            st.subheader('Daily activity and historical backlog')
+            activity=make_subplots(rows=2,cols=1,shared_xaxes=True,vertical_spacing=.12,
+                                   subplot_titles=['Opened and closed','Open backlog at day end'])
+            for field,color in [('opened',COLORS[0]),('closed',COLORS[1])]:
+                activity.add_trace(go.Scatter(x=view['trend']['date'],y=view['trend'][field],
+                    name=field.title(),mode='lines',line=dict(color=color,width=1.6)),row=1,col=1)
+            activity.add_trace(go.Scatter(x=view['trend']['date'],y=view['trend']['backlog'],
+                name='Backlog',mode='lines',fill='tozeroy',line=dict(color=COLORS[0],width=1.6),
+                fillcolor='rgba(56,189,248,.16)'),row=2,col=1)
+            activity.update_yaxes(title_text='Activity count',row=1,col=1)
+            activity.update_yaxes(title_text='Open at day end',row=2,col=1)
+            activity.update_xaxes(title_text='Date',row=2,col=1)
+            chart(activity,height=540)
         with right:
             st.subheader('Monthly complaint volume')
             monthly=view['trend'].assign(month=lambda d:d['date'].dt.strftime('%Y-%m')).groupby('month',as_index=False)['opened'].sum()
-            chart(px.bar(monthly,x='month',y='opened',labels={'month':'Received month','opened':'Received'}))
+            chart(px.bar(monthly,x='month',y='opened',labels={'month':'Received month','opened':'Received'}),height=540)
         st.caption('Partial date selections produce partial-month counts. A single annual cycle does not establish a seasonal effect.')
     elif panel=='Mix & subdivisions':
         left,right=st.columns(2)
