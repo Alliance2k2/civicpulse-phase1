@@ -12,8 +12,10 @@ list have not been supplied. Clerk closure time is labelled as a proxy.
 
 ## Requirements and installation
 
-Python 3.11+ and Git. Local verification used Python 3.13.9. CI is configured for
-Python 3.11 and 3.13; its remote execution and Docker runtime are not yet verified.
+Python 3.11+ and Git. The reviewed main baseline is `faa0e2e4`: PRs #2 and #3
+were merged, with 96 tests passing on Python 3.11 and 3.13 in
+[main CI](https://github.com/Alliance2k2/civicpulse-phase1/actions/runs/51047549047).
+Docker runtime verification remains pending because Docker is unavailable locally.
 
 ```powershell
 python -m venv .venv
@@ -46,7 +48,7 @@ civicpulse-phase1/                 # current workspace folder name may differ
 |-- tests/                        # entirely synthetic, no client files required
 |-- docs/                         # engineering docs, coverage, decisions, guide
 |-- scripts/                      # release evidence generator
-|-- .github/workflows/tests.yml
+|-- .github/workflows/ci.yml
 |-- .streamlit/config.toml
 |-- Dockerfile
 |-- requirements.txt
@@ -193,6 +195,36 @@ cohorts and correction authority still need agreement. Final rural/urban finding
 real storm-day/month hand checks, authenticated deployment, Docker execution and
 the client walkthrough are not claimed complete. No client materials have been
 published and repository visibility has not been changed.
+## Alliance's independent complete implementation
+
+The current team agreement supplied by Irigenera Alliance is that every member
+builds an independent complete implementation for comparison. This candidate is
+on `feature/alliance-premium-dashboard`, based on reviewed main. The historical
+allocation below is preserved; it does not restrict this independent branch or
+transfer authorship of teammates' earlier work.
+
+The candidate adds a premium dark operations dashboard, responsive layouts, monthly
+closure quantiles with sample sizes, complaint composition, coverage disclosures
+and source-month quality monitoring. All added statistics live in the central
+measures module. No client classifications or restoration rules are invented.
+
+Run the fictional demonstration separately:
+
+```powershell
+python -m streamlit run dashboard/public_demo.py --server.port=8504
+```
+
+This localhost URL is not a live submission. Public hosting requires explicit
+authorization; assessor acceptance of a synthetic demo is not confirmed.
+
+See [comparison framework](docs/implementation_comparison.md),
+[premium dashboard delivery notes](docs/premium_dashboard.md),
+[acceptance matrix](docs/acceptance_matrix.md),
+[deployment modes](docs/deployment_readiness.md) and
+[complete viva guide](docs/complete_viva_guide.md).
+Private final reports, genuine browser screenshots and execution receipts are
+generated under ignored `data/final_release/`.
+
 ## Validation and data quality contribution
 
 The focused R4–R7 audit, compatibility contract and mapping approval process are

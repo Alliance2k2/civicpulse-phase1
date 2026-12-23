@@ -71,6 +71,42 @@ def weekly_position(con, start: date, end: date):
     return frame
 
 
+def printable_report(frame, kind: str, period: str, *, synthetic: bool=False) -> str:
+    """Printable official column order, escaped values and explicit draft status."""
+    from html import escape
+    import pandas as pd
+    if kind=='monthly':
+        columns={'nature':'Nature of complaint','received':'Received',
+            'redressed_within_standard':'Within std.','redressed_late':'Late',
+            'pending_at_month_end':'Pending','percent_within_standard':'% within std.'}
+        title='STANDARDS OF PERFORMANCE: MONTHLY STATEMENT'
+    elif kind=='weekly':
+        columns={'subdivision':'Subdivision','brought_forward':'Brought fwd','logged':'Logged',
+                 'closed':'Closed','pending':'Pending','beyond_standard':'Beyond std.'}
+        title='WEEKLY DOCKET POSITION'
+    else:
+        raise ValueError('Unknown official report kind')
+    safe=frame[list(columns)].copy()
+    for col in safe.columns:
+        if col in ('nature','subdivision'):continue
+        safe[col]=safe[col].map(lambda value: 'Unavailable' if pd.isna(value) else
+            f'{value:.2f}' if col=='percent_within_standard' else f'{int(value):,}')
+    safe=safe.rename(columns=columns)
+    if kind=='weekly':safe['Remarks']='Feeder-event list requires approved grouping; see event analysis.'
+    notice='SYNTHETIC DEMONSTRATION — fictional observations and assumptions.' if synthetic else 'PRIVATE CLIENT DRAFT — not approved for regulatory submission.'
+    return f'''<!doctype html><html><head><meta charset="utf-8"><title>{title}</title>
+        <style>body{{font:14px Arial;color:#172338;margin:36px}}h1,h2{{text-align:center}}
+        table{{border-collapse:collapse;width:100%}}th,td{{border:1px solid #738096;padding:10px;text-align:right}}
+        th:first-child,td:first-child{{text-align:left}}@media print{{button{{display:none}}}}</style></head>
+        <body><h1>VIDARBHA URJA VITARAN LIMITED</h1><h2>{title}</h2>
+        <p>{escape(notice)}</p><p>Reporting period: {escape(period)}</p>
+        <p>Unavailable cells are not zero. Historical cutoffs and denominators require client approval.</p>
+        {safe.to_html(index=False,escape=True,border=0)}
+        <p>Prepared by: __________ Checked by: __________ Approved by: __________</p>
+        <p>Monthly statements use the received-month cohort. No signatures or approvals are implied.</p>
+        <button onclick="window.print()">Print report</button></body></html>'''
+
+
 def publish_statement(con, output: Path, month: str, revision: str = 'v1') -> Path:
     """Publish an explicit local snapshot; later loads never overwrite it."""
     month_bounds(month)

@@ -29,10 +29,10 @@ Current local implementation; no client approval or deployment is implied. Sourc
 | R23 | Historical statement stability | April-before/after-October test; immutable revision files | Partially implemented | Source/tests; delivery_report.md | Approve publication/correction process |
 | R24 | Subdivision statements | parameterized monthly_statement and dashboard selector | Implemented and verified | Source/tests; delivery_report.md | Client statement acceptance |
 | R25 | Dashboard web address and filters | local Streamlit app, six-page AppTest | Partially implemented | Source/tests; delivery_report.md | Authenticated hosting and subdivision access control |
-| R26 | Rankings and daily/backlog trends | dashboard charts over shared queries | Implemented and verified | Source/tests; delivery_report.md | Client walkthrough |
-| R27 | Two-second figure response | measured uncached query benchmark | Partially implemented | Source/tests; delivery_report.md | Full browser/network and projector test |
+| R26 | Rankings and daily/backlog trends | responsive dashboard over central queries; monthly quantiles/sample sizes, complaint mix and coverage | Implemented and verified in synthetic regression; real acceptance pending | tests/test_dashboard.py; tests/test_descriptive.py; private final browser evidence | Client walkthrough; external-host performance |
+| R27 | Two-second figure response | page-specific caches and actual query/browser/filter receipts; some browser samples exceed two seconds | Partially implemented | private premium_dashboard/client/performance.json and screenshots/browser_verification.json | Consistent two-second full-browser performance, external network/projector acceptance |
 | R28 | Reproducible figures | three independent SQL queries equal shared measures | Implemented and verified | Source/tests; delivery_report.md | Live client review |
-| R29 | Management report, max six charts/three recommendations | generated findings report; three charts/three recommendations | Partially implemented | Source/tests; delivery_report.md | Final rural/urban conclusions await source decisions |
+| R29 | Management report, max six charts/three recommendations | generated findings report; four charts/three recommendations | Implemented but awaiting acceptance | Source/tests; private management PDF and query evidence | Final rural/urban conclusions await source decisions |
 | R30 | Evidence-backed answer to central question | findings explicitly explain evidence limits | Blocked by client clarification | Source/tests; delivery_report.md | Confirmed rural/urban classifications and compliance inputs |
 
 ## Ten acceptance conditions

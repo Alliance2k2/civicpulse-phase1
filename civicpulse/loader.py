@@ -170,7 +170,7 @@ def load(path: Path, output: Path, *, expected_sha256: str | None = None,
         _, parsed = read_records(payload, quarantine_malformed)
         rows_seen = len(parsed)
         rows = [{c: row[c] for c in FIELDS} for _, _, _, row, _ in parsed]
-        frame = SCHEMA.validate(pd.DataFrame(rows, columns=FIELDS))
+        frame = SCHEMA.validate(pd.DataFrame(rows, columns=FIELDS, dtype=str))
         frame.insert(0, 'row_no', range(1, len(frame) + 1))
         frame.insert(0, 'month', month)
         con.register('incoming', frame)
