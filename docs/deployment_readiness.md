@@ -42,7 +42,11 @@ deployment. Verify it at execution time; do not invent an external URL.
 database-file mount, nonroot image user, no privilege escalation, health check and host binding
 to 127.0.0.1. The image is built from explicitly copied source/config folders;
 raw files and PDFs stay outside the image. Docker is unavailable in the current
-environment, so this configuration is NOT VERIFIED at runtime.
+environment, so the private Compose configuration is NOT VERIFIED at runtime.
+The base image and synthetic public service were subsequently verified on hosted
+Linux in [CI run 52331148823](https://github.com/Alliance2k2/civicpulse-phase1/actions/runs/52331148823),
+including all six pages and HTTP checks. This does not verify client mounts,
+private authorization or deployment to an approved client environment.
 
 After an authorized operator verifies Docker, run:
 

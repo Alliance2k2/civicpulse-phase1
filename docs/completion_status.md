@@ -13,6 +13,15 @@ root endpoints in a running container. Its uploaded artifact contains the actual
 result. Adding the job alone does not constitute a successful Docker run.
 Local Docker remains unavailable on the development machine.
 
+Verified result: commit `d2ddbe08131ab6e781732a0146acdfa3fca992a1` passed
+the container job and both Python 3.11/3.13 jobs in
+[run 52331148823](https://github.com/Alliance2k2/civicpulse-phase1/actions/runs/52331148823).
+The local full suite also passed 109 tests plus one subtest, with exit code zero.
+A Windows temporary-directory cleanup permission error printed after the test
+result. Docker runtime evidence is from hosted Linux, not this Windows machine.
+PR #6 is ready for review; review was requested from `AnjaliTiwari-byte`.
+No independent approval or merge is claimed.
+
 ## Public demonstration deployment
 
 `render.yaml` prepares a free-plan Docker web service running
