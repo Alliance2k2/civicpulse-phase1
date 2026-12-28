@@ -8,8 +8,9 @@ Use Python 3.13 or 3.11 and the committed requirements.txt. The application
 generates deterministic fictional inputs in data/demo and refuses unverified
 client databases. No real dataset, private PDFs or client secrets are needed.
 
-After explicit publishing/account-connection authorization, Streamlit Community
-Cloud can select repository, branch, file path and Python version. Record the
+The user selected and authorized Streamlit Community Cloud for this demonstration.
+Follow [the deployment settings](streamlit_cloud.md) to select repository,
+branch, file path and Python version. Record the
 actual assigned URL; do not predict a subdomain. Test all six pages, synthetic
 labels, failed client-DB substitution and downloads at that URL. The platform
 configuration is prepared; no hosting account has been connected here.
@@ -22,8 +23,10 @@ Community Cloud runs from repository root; dependencies belong in requirements.t
 Keep `.streamlit/secrets.toml` outside Git and Docker context.
 
 The user confirmed assessor acceptance of a synthetic demo is **not confirmed**.
-External publication and the live submission link remain BLOCKED. Local browser
-screenshots and localhost health do not establish an externally deployed app.
+Account sign-in and deployment are still pending; no live submission URL has
+been verified. Publishing the labelled demo is authorized, while assessor
+acceptance remains a separate pending decision. Local browser screenshots and
+localhost health do not establish an externally deployed app.
 
 Local synthetic container preparation, pending Docker runtime availability:
 

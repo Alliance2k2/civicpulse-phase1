@@ -10,12 +10,23 @@ Regulatory performance is unavailable under the default policy because the
 client's classifications, restoration interpretation and complete planned-shutdown
 list have not been supplied. Clerk closure time is labelled as a proxy.
 
+## Streamlit Community Cloud demonstration
+
+Deploy the fictional-data dashboard using
+[these settings](docs/streamlit_cloud.md): repository
+`Alliance2k2/civicpulse-phase1`, branch `feature/alliance-premium-dashboard`,
+entry point `dashboard/public_demo.py`, Python 3.11, and no secrets.
+Community Cloud is the selected host; account sign-in and live URL verification
+remain pending. Client acceptance of the demonstration is a separate decision.
+
 ## Requirements and installation
 
 Python 3.11+ and Git. The reviewed main baseline is `faa0e2e4`: PRs #2 and #3
 were merged, with 96 tests passing on Python 3.11 and 3.13 in
 [main CI](https://github.com/Alliance2k2/civicpulse-phase1/actions/runs/51047549047).
-Docker runtime verification remains pending because Docker is unavailable locally.
+The release image and synthetic service passed
+[hosted Linux Docker checks](https://github.com/Alliance2k2/civicpulse-phase1/actions/runs/52331148823).
+Docker remains unavailable locally; private Compose deployment is unverified.
 
 ```powershell
 python -m venv .venv

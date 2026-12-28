@@ -24,13 +24,18 @@ No independent approval or merge is claimed.
 
 ## Public demonstration deployment
 
-`render.yaml` prepares a free-plan Docker web service running
+Streamlit Community Cloud is the selected host. Follow
+[the deployment guide](streamlit_cloud.md) using the existing feature branch and
+`dashboard/public_demo.py`, with Python 3.11 and no secrets. Account sign-in,
+deployment and live verification remain pending.
+
+`render.yaml` is an optional unused alternative for a Docker web service running
 `dashboard/public_demo.py`. Automatic deployment is disabled. No client database,
 raw data, persistent client disk or private report is configured. The public
 entry point verifies fictional source rows before rendering.
 
-Connect the Render account, create a Blueprint from the feature branch, and
-verify the resulting service with a browser before sharing its real URL.
+No Render account connection is needed for the selected Streamlit deployment.
+Verify the resulting service with a browser before sharing its real URL.
 No hosted URL is claimed until that deployment succeeds. Free services may sleep
 and incur cold-start delay; consult the provider's current quotas before use.
 See the [Blueprint reference](https://render.com/docs/blueprint-spec) and
