@@ -1,0 +1,14 @@
+# Public fictional-data demonstration only. Never attach a client disk or DB.
+services:
+  - type: web
+    name: civicpulse-synthetic-demo
+    runtime: docker
+    plan: free
+    autoDeployTrigger: 'off'
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: /bin/sh -c 'python -m streamlit run dashboard/public_demo.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true'
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: CIVICPULSE_DEMO_DIR
+        value: /app/data/public-demo
