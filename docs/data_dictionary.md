@@ -58,3 +58,27 @@ month; mismatches are excluded pending the client's August clarification.
 See validation_quality_audit.md for detailed classification precedence, mapping
 versions, warnings and file failures. New detailed tables are currently DuckDB
 outputs; the warehouse's existing Parquet export contract is unchanged.
+## Table creation and build ownership
+
+Warehouse tables are created across the ingestion, validation and analytical
+build stages.
+
+| Stage | Implementation | Tables |
+|---|---|---|
+| Ingestion | `civicpulse/loader.py` | source_rows, run_log, load_attempts, source_versions, structural_rejects, complaints, conflicts, row_audit |
+| Validation | `civicpulse/validation.py` | validated_complaints, quality_audit, rejects, transformations, quality_flags, validation_mapping_audit, data_quality_summary |
+| Warehouse preparation | `civicpulse/warehouse.py` | source_record_audit, planned_shutdowns, analysis_settings, build_metadata |
+| Dimensions | `sql/02_dimensions.sql` | dim_category, dim_subdivision, dim_targets |
+| Calendar | `sql/01_schema.sql` | dim_calendar |
+| Analytical facts | `sql/03_fact_complaints.sql` | fact_complaints |
+| Daily aggregation | `sql/04_daily_complaints.sql` | daily_complaints |
+| Feeder events | `civicpulse/events.py`, `sql/05_feeder_events.sql` | docket_events, fact_feeder_events |
+
+The analytical build validates loaded source data, rebuilds analytical
+tables transactionally, creates event outputs and records build metadata.
+Selected tables are subsequently exported to Parquet under
+`data/processed/`.
+The analytical build validates loaded source data, rebuilds analytical
+tables transactionally, creates event outputs and records build metadata.
+Selected tables are subsequently exported to Parquet under
+`data/processed/`.
