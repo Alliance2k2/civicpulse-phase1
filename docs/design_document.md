@@ -137,3 +137,61 @@ replay protection, transaction failures, event boundaries, shutdown intervals,
 April/October report stability, privacy and dashboard rendering. CI runs pytest
 on Python 3.11 and 3.13. Docker runtime, full browser/network latency, real storm-day
 hand counts and the client's five-question walkthrough remain unverified.
+## Acceptance status and outstanding approvals
+
+The current implementation has been verified locally against synthetic test
+data and available source evidence. Local verification does not constitute
+client acceptance, production deployment approval or regulatory certification.
+
+The following acceptance conditions remain dependent on external review or
+additional evidence:
+
+- Client confirmation of restoration-time interpretation, event grouping,
+  event restoration fraction and reporting denominator.
+- Approval of urban/rural and agricultural classifications.
+- A complete and authoritative planned-shutdown source.
+- Real storm-day event hand-count reconciliation.
+- Client review of monthly statements and management findings.
+- Client walkthrough and formal design approval.
+- Runtime verification of Docker deployment and performance in the target
+  environment.
+- Authentication, subdivision-level authorization and approved hosting
+  before any deployment beyond localhost.
+
+The requirements traceability matrix records implementation evidence,
+verification status and remaining actions for all 30 requirements and
+10 acceptance conditions. The decision log records unresolved business
+decisions and their approval dependencies.
+
+No pending client decision should be treated as approved by virtue of its
+technical implementation. Final acceptance requires review of the
+outstanding conditions and explicit approval by the authorized stakeholders.
+## Acceptance status and outstanding approvals
+
+The current implementation has been verified locally against synthetic test
+data and available source evidence. Local verification does not constitute
+client acceptance, production deployment approval or regulatory certification.
+
+The following acceptance conditions remain dependent on external review or
+additional evidence:
+
+- Client confirmation of restoration-time interpretation, event grouping,
+  event restoration fraction and reporting denominator.
+- Approval of urban/rural and agricultural classifications.
+- A complete and authoritative planned-shutdown source.
+- Real storm-day event hand-count reconciliation.
+- Client review of monthly statements and management findings.
+- Client walkthrough and formal design approval.
+- Runtime verification of Docker deployment and performance in the target
+  environment.
+- Authentication, subdivision-level authorization and approved hosting
+  before any deployment beyond localhost.
+
+The requirements traceability matrix records implementation evidence,
+verification status and remaining actions for all 30 requirements and
+10 acceptance conditions. The decision log records unresolved business
+decisions and their approval dependencies.
+
+No pending client decision should be treated as approved by virtue of its
+technical implementation. Final acceptance requires review of the
+outstanding conditions and explicit approval by the authorized stakeholders.
