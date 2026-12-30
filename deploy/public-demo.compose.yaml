@@ -1,0 +1,19 @@
+# Local verification for a synthetic-only candidate; external publishing needs authorization.
+services:
+  public-demo:
+    build:
+      context: ..
+    command: ["python", "-m", "streamlit", "run", "dashboard/public_demo.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    ports:
+      - "127.0.0.1:8502:8501"
+    environment:
+      CIVICPULSE_DEMO_DIR: /app/data/demo
+      XDG_CACHE_HOME: /tmp/cache
+      PYTHONDONTWRITEBYTECODE: "1"
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

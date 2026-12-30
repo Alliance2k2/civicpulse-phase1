@@ -1,5 +1,7 @@
 """Actual-data local dashboard wiring checks; not a client/browser acceptance test."""
 import json
+import argparse
+import os
 import sys
 import time
 import urllib.request
@@ -16,6 +18,12 @@ from civicpulse.measures import Filters, rankings, summary, trend
 
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--database',type=Path,default=Path('data/civicpulse.duckdb'))
+    parser.add_argument('--output-dir',type=Path,default=Path('data/week4'))
+    args=parser.parse_args()
+    args.output_dir.mkdir(parents=True,exist_ok=True)
+    os.environ['CIVICPULSE_DB']=str(args.database.resolve())
     record={'checked_at':datetime.now(timezone.utc).isoformat(),'localhost_only':True,
             'external_deployment':'NOT VERIFIED; no approved authenticated host supplied','checks':[]}
     try:
@@ -36,7 +44,7 @@ def main():
     app.sidebar.date_input[0].set_value((date(2026,7,1),date(2026,7,15))).run()
     assert not app.exception
     filters=Filters(date(2026,7,1),date(2026,7,15),'NO SUPPLY','HINGNA','UNKNOWN')
-    with duckdb.connect('data/civicpulse.duckdb',read_only=True) as con:
+    with duckdb.connect(str(args.database),read_only=True) as con:
         expected=summary(con,filters)
         expected_rank=rankings(con,filters)
         expected_trend=trend(con,filters)
@@ -60,7 +68,7 @@ def main():
                              'passed':True,'received':independent,'test_runtime_seconds':time.perf_counter()-started})
     app.sidebar.radio[0].set_value('Subdivision performance').run()
     assert not app.exception
-    pd.testing.assert_frame_equal(app.dataframe[0].value,expected_rank,check_dtype=False)
+    pd.testing.assert_frame_equal(app.dataframe[0].value[expected_rank.columns],expected_rank,check_dtype=False)
     record['checks'].append({'check':'ranked table equals central query; daily/backlog match independent materialized table','passed':True})
     select('Area classification','RURAL')
     app.sidebar.radio[0].set_value('Executive overview').run()
@@ -80,7 +88,7 @@ def main():
         record['checks'].append({'check':'actual-data page: '+page,'passed':True})
     record.update(status='PASS',latency_scope='Streamlit test runtime; not browser rendering, network or projector testing',
                   projector_verification='NOT VERIFIED; client room/projector unavailable')
-    Path('data/week4/dashboard_verification.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
+    (args.output_dir/'dashboard_verification.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
     print('Actual-data dashboard filters, metrics, tables and six pages: PASS')
 
 

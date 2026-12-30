@@ -1,5 +1,6 @@
 """Install into a new isolated venv and compare two real, one-command rebuilds."""
 import hashlib
+import argparse
 import json
 import os
 import subprocess
@@ -15,7 +16,7 @@ c=duckdb.connect(sys.argv[1],read_only=True)
 tables=['complaints','row_audit','quality_audit','validated_complaints','dim_category',
         'dim_subdivision','dim_calendar','dim_targets','fact_complaints','daily_complaints',
         'docket_events','fact_feeder_events','data_quality_summary','transformations',
-        'source_record_audit','planned_shutdowns']
+        'source_record_audit','planned_shutdowns','quality_flags','validation_mapping_audit','structural_rejects']
 result={}
 for name in tables:
  rows=c.execute('SELECT * FROM '+name+' ORDER BY ALL').fetchall()
@@ -30,20 +31,31 @@ json.dump(result,open(sys.argv[2],'w'),indent=2)
 
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--evidence-dir',type=Path,default=Path('data/week4'))
+    parser.add_argument('--test',action='store_true',help='Run the full synthetic suite in the fresh environment')
+    args=parser.parse_args()
     project=Path(__file__).resolve().parents[1]
-    root=project/'data'/'week4'/'repro'/uuid4().hex
+    evidence=args.evidence_dir.resolve()
+    if not evidence.is_relative_to((project/'data').resolve()):
+        raise ValueError('Reproducibility evidence must stay under ignored data/')
+    root=evidence/'repro'/uuid4().hex
     root.mkdir(parents=True)
     env=root/'environment'
     output=root/'output'
-    report_path=project/'data'/'week4'/'reproducibility.json'
+    report_path=evidence/'reproducibility.json'
     record={'started_at':datetime.now(timezone.utc).isoformat(),'scope':'fresh venv and fresh output on this same Windows host',
             'clean_machine_verified':False,'isolated_environment':str(env),'output':str(output),'steps':[],
             'status':'RUNNING','operational_metadata_excluded':['load_attempts','build_metadata','build_id','rejected_at','seconds']}
+    record['source_head']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=project,text=True).strip()
     environment=os.environ.copy()
     environment.pop('PYTHONPATH',None)
     environment.pop('PYTHONHOME',None)
     environment['PYTHONNOUSERSITE']='1'
     environment['MPLCONFIGDIR']=str(root/'matplotlib-cache')
+    temporary=root/'tmp'
+    temporary.mkdir()
+    environment['TEMP']=environment['TMP']=str(temporary)
     def save():
         payload=json.dumps(record,indent=2)+'\n'
         report_path.write_text(payload,encoding='utf-8')
@@ -65,7 +77,7 @@ def main():
         run('create_environment',[sys.executable,'-m','venv',str(env)])
         python=env/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
         install=[str(python),'-m','pip','install','--disable-pip-version-check','--progress-bar','off',
-                 '--retries','5','--timeout','60','-r',str(project/'requirements.txt')]
+                 '--no-compile','--retries','5','--timeout','60','-r',str(project/'requirements.txt')]
         try:
             run('install_dependencies',install)
         except RuntimeError:
@@ -87,6 +99,8 @@ def main():
         record['raw_bytes_unchanged']=original=={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
         record['pdf_generated']=(output/'reports'/'management_findings.pdf').is_file()
         record['privacy_audits_passed']=json.loads((output/'privacy_audit.json').read_text())['passed']
+        if args.test:
+            run('complete_tests',[str(python),'-m','pytest','-v','--junitxml='+str(evidence/'final-tests.xml')])
         record['status']='PASS' if (first==second and second['reconciliation']==[12,36518,0]
             and second['duplicate_keys']==0 and record['raw_bytes_unchanged'] and record['pdf_generated']
             and record['privacy_audits_passed']) else 'FAIL'

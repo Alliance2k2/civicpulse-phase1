@@ -1,0 +1,35 @@
+:root { --cp-ink:#F1F5F9; --cp-muted:#94A3B8; --cp-border:#29384D; --cp-panel:#172338; }
+.stApp { background:#0B1120; color:#F1F5F9; }
+.block-container { max-width:1540px; padding:1.5rem 2.5rem 3rem; }
+h1,h2,h3,h4 { color:#F1F5F9 !important; letter-spacing:-.025em; }
+h1 { font-size:2.6rem !important; font-weight:750 !important; margin-bottom:0; }
+h2 { font-size:1.65rem !important; } h3 { font-size:1.2rem !important; }
+[data-testid="stCaptionContainer"] p { color:#94A3B8; line-height:1.55; }
+[data-testid="stSidebar"] { background:#101B2D; border-right:1px solid #29384D; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label { padding:.45rem .5rem; border-radius:7px; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+ background:#172F46; box-shadow:inset 3px 0 #38BDF8; }
+[data-testid="stMetric"] { background:#172338; border:1px solid #29384D;
+ border-top:2px solid #38BDF8; border-radius:11px; padding:16px 18px; min-height:112px; }
+[data-testid="stMetricLabel"] { color:#94A3B8; font-size:.84rem; }
+[data-testid="stMetricValue"] { color:#F1F5F9; font-size:1.95rem; font-weight:650; }
+[data-testid="stMetricDelta"] { font-size:.8rem; }
+[data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {
+ background:#172338; border:1px solid #29384D; border-radius:11px; padding:9px; }
+[data-testid="stAlert"] { border-radius:9px; }
+[data-testid="stDownloadButton"] button, [data-testid="stButton"] button {
+ border:1px solid #29384D; border-radius:8px; font-weight:600; }
+[data-testid="stDownloadButton"] button:hover { border-color:#38BDF8; }
+.cp-eyebrow { color:#38BDF8; font-size:.72rem; letter-spacing:.15em; font-weight:650; }
+.cp-status { display:inline-block; border:1px solid #29384D; background:#172338; color:#94A3B8;
+ border-radius:6px; padding:5px 9px; margin:4px 8px 8px 0; font-size:.76rem; }
+.cp-mode { position:fixed; top:10px; right:110px; z-index:999999; color:#38BDF8; }
+button:focus-visible, input:focus-visible { outline:3px solid #38BDF8 !important; outline-offset:2px; }
+@media (max-width:760px) {
+ .block-container { padding:1rem .8rem 2rem; }
+ h1 { font-size:2rem !important; }
+ [data-testid="stMetricValue"] { font-size:1.6rem; }
+ [data-testid="stHorizontalBlock"] { flex-wrap:wrap; }
+ [data-testid="stColumn"] { min-width:min(100%,260px); flex:1 1 260px; }
+ .cp-mode { right:70px; top:10px; max-width:220px; font-size:.6rem; }
+}

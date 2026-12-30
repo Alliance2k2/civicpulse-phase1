@@ -4,6 +4,39 @@ on:
   pull_request:
   push:
 jobs:
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release image
+        run: docker build -t civicpulse-ci .
+      - name: Verify synthetic data and all dashboard pages inside image
+        run: |
+          mkdir -p data
+          docker run --rm -v "$PWD/scripts/container_smoke.py:/tmp/container_smoke.py:ro" civicpulse-ci python /tmp/container_smoke.py | tee data/container-smoke.json
+      - name: Verify public HTTP service
+        run: |
+          docker run -d --name civicpulse-http -p 127.0.0.1:8509:8501 civicpulse-ci python -m streamlit run dashboard/public_demo.py --server.address=0.0.0.0 --server.port=8501 --server.headless=true
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8509/_stcore/health; then
+              curl --fail --silent http://127.0.0.1:8509/ > /dev/null
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs civicpulse-http
+          exit 1
+      - name: Container logs
+        if: always()
+        run: docker logs civicpulse-http > data/container-http.log 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-container-verification
+          path: data/container-*
+      - name: Stop service
+        if: always()
+        run: docker rm -f civicpulse-http || true
   test:
     runs-on: ubuntu-latest
     strategy:

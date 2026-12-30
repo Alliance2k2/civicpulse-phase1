@@ -6,9 +6,14 @@ folderWatchBlacklist = ["data", "private_docs", ".venv", ".git"]
 [browser]
 gatherUsageStats = false
 
+[client]
+showErrorDetails = "none"
+toolbarMode = "viewer"
+
 [theme]
-primaryColor = "#1857a4"
-backgroundColor = "#f6f8fc"
-secondaryBackgroundColor = "#eaf0f8"
-textColor = "#132d50"
+base = "dark"
+primaryColor = "#38BDF8"
+backgroundColor = "#0B1120"
+secondaryBackgroundColor = "#172338"
+textColor = "#F1F5F9"
 font = "sans serif"
