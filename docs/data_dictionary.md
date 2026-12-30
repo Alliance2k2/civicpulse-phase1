@@ -37,27 +37,34 @@ Natural dimension membership is verified in tests rather than enforced by foreig
 keys during replacement builds. Daily and fact tables are transactionally rebuilt.
 Exports have the same schema in `data/processed/*.parquet`.
 
+
 ## Reason catalogue
 
-Definitions live in `validation.REASONS` so exported descriptions correspond to
-code. The complete set is MALFORMED_CSV_ROW, MISSING_KEY, INVALID_KEY, CONFLICTING_DUPLICATE,
-DUPLICATE_DOCKET, INVALID_LOGGED_AT, INVALID_CLOSED_AT, CLOSED_WITHOUT_TIME,
-CLOSURE_BEFORE_LOGGING, OPEN_WITH_CLOSURE, UNKNOWN_CATEGORY,
-UNKNOWN_SUBDIVISION, UNKNOWN_STATUS, UNKNOWN_CONSUMER_CATEGORY, INVALID_FEEDER,
-SOURCE_MONTH_MISMATCH, TEST_RECORD and OUT_OF_SCOPE.
+The following 18 reason codes are defined in `validation.REASONS`. Their descriptions correspond directly to the validation implementation.
 
-OUT_OF_SCOPE and TEST_RECORD describe scope rather than structural failure.
-A row can receive one of these alongside a duplicate or date reason. Repeated
-reason rows must never be summed as unique rejected-source-row counts.
-Examples for presentation are synthetic: `31-02-2025 10:00` fails the date rule,
-and an invented VU1 docket closing before it opens fails the ordering rule.
+| Reason code | Meaning |
+|---|---|
+| `MALFORMED_CSV_ROW` | CSV field count differs from the header; payload not copied. |
+| `MISSING_KEY` | Docket identifier is missing. |
+| `INVALID_KEY` | Docket identifier does not match the supplied VU identifier format. |
+| `CONFLICTING_DUPLICATE` | Analytical fields disagree for the same docket. |
+| `DUPLICATE_DOCKET` | Equivalent docket already retained once. |
+| `INVALID_LOGGED_AT` | Logging timestamp is missing, impossible or unsupported. |
+| `INVALID_CLOSED_AT` | Nonblank closure timestamp is impossible or unsupported. |
+| `CLOSED_WITHOUT_TIME` | Closed status requires a valid closure timestamp. |
+| `CLOSURE_BEFORE_LOGGING` | Closure is earlier than logging. |
+| `OPEN_WITH_CLOSURE` | Nonclosed status has a closure timestamp; review reopening history. |
+| `UNKNOWN_CATEGORY` | Category is not canonical; no approved mapping applied. |
+| `UNKNOWN_SUBDIVISION` | Nonblank subdivision is not canonical. |
+| `UNKNOWN_STATUS` | Status is not canonical. |
+| `UNKNOWN_CONSUMER_CATEGORY` | Nonblank consumer classification is unrecognized. |
+| `INVALID_FEEDER` | Nonblank feeder does not match the supplied feeder-code format. |
+| `SOURCE_MONTH_MISMATCH` | Logged month differs from filename; no date shift was applied. |
+| `TEST_RECORD` | TEST record is not a genuine docket. |
+| `OUT_OF_SCOPE` | Billing or new connection is valid but outside analytical scope. |
 
-The source month is filename lineage. Analytical cohort is the parsed logging
-month; mismatches are excluded pending the client's August clarification.
+`OUT_OF_SCOPE` and `TEST_RECORD` describe scope rather than structural failure. A row can receive one of these alongside a duplicate or date reason. Repeated reason rows must never be summed as unique rejected-source-row counts.
 
-See validation_quality_audit.md for detailed classification precedence, mapping
-versions, warnings and file failures. New detailed tables are currently DuckDB
-outputs; the warehouse's existing Parquet export contract is unchanged.
 ## Table creation and build ownership
 
 Warehouse tables are created across the ingestion, validation and analytical
