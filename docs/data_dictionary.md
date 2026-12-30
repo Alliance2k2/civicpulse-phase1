@@ -82,3 +82,251 @@ The analytical build validates loaded source data, rebuilds analytical
 tables transactionally, creates event outputs and records build metadata.
 Selected tables are subsequently exported to Parquet under
 `data/processed/`.
+
+## Complete DuckDB Column Inventory
+### 1. Ingestion tables
+
+| Table | Column | Data type |
+|---|---|---|
+| `source_rows` | month | VARCHAR |
+| | row_no | BIGINT |
+| | DOCKET_NO | VARCHAR |
+| | LOGGED_AT | VARCHAR |
+| | CLOSED_AT | VARCHAR |
+| | NATURE | VARCHAR |
+| | SUBDIVISION | VARCHAR |
+| | STATUS | VARCHAR |
+| | FEEDER | VARCHAR |
+| | CONS_CAT | VARCHAR |
+| `run_log` | month | VARCHAR |
+| | file | VARCHAR |
+| | sha256 | VARCHAR |
+| | rows_read | BIGINT |
+| | rows_loaded | BIGINT |
+| | rows_set_aside | BIGINT |
+| | seconds | DOUBLE |
+| `structural_rejects` | month | VARCHAR |
+| | row_no | BIGINT |
+| | start_line | BIGINT |
+| | end_line | BIGINT |
+| | reason | VARCHAR |
+| `load_attempts` | run_id | VARCHAR |
+| | started_at | TIMESTAMPTZ |
+| | finished_at | TIMESTAMPTZ |
+| | month | VARCHAR |
+| | file | VARCHAR |
+| | sha256 | VARCHAR |
+| | status | VARCHAR |
+| | rows_read | BIGINT |
+| | rows_loaded | BIGINT |
+| | rows_set_aside | BIGINT |
+| | seconds | DOUBLE |
+| | error_code | VARCHAR |
+| | approval_reference | VARCHAR |
+| `source_versions` | month | VARCHAR |
+| | sha256 | VARCHAR |
+| | replaced_sha256 | VARCHAR |
+| | approval_reference | VARCHAR |
+| | run_id | VARCHAR |
+| | accepted_at | TIMESTAMPTZ |
+| `complaints` | DOCKET_NO | VARCHAR |
+| | LOGGED_AT | VARCHAR |
+| | CLOSED_AT | VARCHAR |
+| | NATURE | VARCHAR |
+| | SUBDIVISION | VARCHAR |
+| | STATUS | VARCHAR |
+| | FEEDER | VARCHAR |
+| | CONS_CAT | VARCHAR |
+| `conflicts` | DOCKET_NO | VARCHAR |
+| `row_audit` | month | VARCHAR |
+| | row_no | BIGINT |
+| | DOCKET_NO | VARCHAR |
+| | reason | VARCHAR |
+
+### 1. Ingestion tables
+
+| Table | Column | Data type |
+|---|---|---|
+| `source_rows` | month | VARCHAR |
+| | row_no | BIGINT |
+| | DOCKET_NO | VARCHAR |
+| | LOGGED_AT | VARCHAR |
+| | CLOSED_AT | VARCHAR |
+| | NATURE | VARCHAR |
+| | SUBDIVISION | VARCHAR |
+| | STATUS | VARCHAR |
+| | FEEDER | VARCHAR |
+| | CONS_CAT | VARCHAR |
+| `run_log` | month | VARCHAR |
+| | file | VARCHAR |
+| | sha256 | VARCHAR |
+| | rows_read | BIGINT |
+| | rows_loaded | BIGINT |
+| | rows_set_aside | BIGINT |
+| | seconds | DOUBLE |
+| `structural_rejects` | month | VARCHAR |
+| | row_no | BIGINT |
+| | start_line | BIGINT |
+| | end_line | BIGINT |
+| | reason | VARCHAR |
+| `load_attempts` | run_id | VARCHAR |
+| | started_at | TIMESTAMPTZ |
+| | finished_at | TIMESTAMPTZ |
+| | month | VARCHAR |
+| | file | VARCHAR |
+| | sha256 | VARCHAR |
+| | status | VARCHAR |
+| | rows_read | BIGINT |
+| | rows_loaded | BIGINT |
+| | rows_set_aside | BIGINT |
+| | seconds | DOUBLE |
+| | error_code | VARCHAR |
+| | approval_reference | VARCHAR |
+| `source_versions` | month | VARCHAR |
+| | sha256 | VARCHAR |
+| | replaced_sha256 | VARCHAR |
+| | approval_reference | VARCHAR |
+| | run_id | VARCHAR |
+| | accepted_at | TIMESTAMPTZ |
+| `complaints` | DOCKET_NO | VARCHAR |
+| | LOGGED_AT | VARCHAR |
+| | CLOSED_AT | VARCHAR |
+| | NATURE | VARCHAR |
+| | SUBDIVISION | VARCHAR |
+| | STATUS | VARCHAR |
+| | FEEDER | VARCHAR |
+| | CONS_CAT | VARCHAR |
+| `conflicts` | DOCKET_NO | VARCHAR |
+| `row_audit` | month | VARCHAR |
+| | row_no | BIGINT |
+| | DOCKET_NO | VARCHAR |
+| | reason | VARCHAR |
+### 2. Validation tables
+
+| Table | Column | Data type |
+|---|---|---|
+| `validated_complaints` | docket_no | VARCHAR |
+| | source_month | VARCHAR |
+| | source_row | BIGINT |
+| | opened_at | TIMESTAMP |
+| | closed_at | TIMESTAMP |
+| | category | VARCHAR |
+| | subdivision | VARCHAR |
+| | status | VARCHAR |
+| | feeder | VARCHAR |
+| | consumer_category | VARCHAR |
+| | provisional | BOOLEAN |
+| `quality_audit` | month | VARCHAR |
+| | row_no | BIGINT |
+| | disposition | VARCHAR |
+| | reasons | VARCHAR |
+| | provisional | BOOLEAN |
+| | scope_classification | VARCHAR |
+| `rejects` | reject_id | VARCHAR |
+| | month | VARCHAR |
+| | source_file | VARCHAR |
+| | source_row | BIGINT |
+| | docket_reference | VARCHAR |
+| | reason_code | VARCHAR |
+| | reason_description | VARCHAR |
+| | disposition | VARCHAR |
+| | build_id | VARCHAR |
+| | rejected_at | TIMESTAMPTZ |
+| `transformations` | month | VARCHAR |
+| | row_no | BIGINT |
+| | field | VARCHAR |
+| | rule | VARCHAR |
+| | provisional | BOOLEAN |
+| `quality_flags` | month | VARCHAR |
+| | row_no | BIGINT |
+| | classification | VARCHAR |
+| | warnings | VARCHAR |
+| | clarification | VARCHAR |
+| | analytical_eligible | BOOLEAN |
+| `validation_mapping_audit` | version | VARCHAR |
+| | status | VARCHAR |
+| | approval_reference | VARCHAR |
+| `data_quality_summary` | month | VARCHAR |
+| | disposition | VARCHAR |
+| | rows | BIGINT |
+### 3. Dimension and reference tables
+
+| Table | Column | Data type |
+|---|---|---|
+| `dim_category` | category | VARCHAR |
+| `dim_subdivision` | subdivision | VARCHAR |
+| | area | VARCHAR |
+| `dim_calendar` | date | DATE |
+| | year | BIGINT |
+| | month | BIGINT |
+| | year_month | VARCHAR |
+| `dim_targets` | category | VARCHAR |
+| | area | VARCHAR |
+| | hours | DOUBLE |
+| `planned_shutdowns` | feeder | VARCHAR |
+| | start_at | TIMESTAMP |
+| | end_at | TIMESTAMP |
+| `analysis_settings` | compliance_ready | BOOLEAN |
+| | agricultural_area | VARCHAR |
+
+### 4. Analytical tables and event tables
+
+| Table | Column | Data type |
+|---|---|---|
+| `fact_complaints` | docket_no | VARCHAR |
+| | source_month | VARCHAR |
+| | source_row | BIGINT |
+| | opened_at | TIMESTAMP |
+| | closed_at | TIMESTAMP |
+| | category | VARCHAR |
+| | subdivision | VARCHAR |
+| | status | VARCHAR |
+| | feeder | VARCHAR |
+| | consumer_category | VARCHAR |
+| | provisional | BOOLEAN |
+| | area | VARCHAR |
+| | planned_shutdown | BOOLEAN |
+| | compliance_ready | BOOLEAN |
+| | target_hours | DOUBLE |
+| | closure_hours | DOUBLE |
+| | performance_eligible | BOOLEAN |
+| | within_standard | BOOLEAN |
+| `daily_complaints` | date | DATE |
+| | category | VARCHAR |
+| | subdivision | VARCHAR |
+| | opened | BIGINT |
+| | closed | BIGINT |
+| | end_of_day_backlog | HUGEINT |
+| `docket_events` | docket_no | VARCHAR |
+| | event_id | VARCHAR |
+| | reason | VARCHAR |
+| `fact_feeder_events` | event_id | VARCHAR |
+| | opened_at | TIMESTAMP |
+| | closed_at | TIMESTAMP |
+| | category | VARCHAR |
+| | subdivision | VARCHAR |
+| | area | VARCHAR |
+| | feeder | VARCHAR |
+| | dockets | BIGINT |
+| | closure_hours | DOUBLE |
+| | target_hours | DOUBLE |
+| | performance_eligible | BOOLEAN |
+| | planned_shutdown | BOOLEAN |
+| | provisional | BOOLEAN |
+| | within_standard | BOOLEAN |
+
+### 5. Warehouse audit and metadata tables
+
+| Table | Column | Data type |
+|---|---|---|
+| `source_record_audit` | source_file | VARCHAR |
+| | source_sha256 | VARCHAR |
+| | month | VARCHAR |
+| | row_no | BIGINT |
+| | DOCKET_NO | VARCHAR |
+| | reason | VARCHAR |
+| | analytical_disposition | VARCHAR |
+| | scope_classification | VARCHAR |
+| | validation_reasons | VARCHAR |
+| | provisional | BOOLEAN |
+| `build_metadata` | report_json | VARCHAR |
